@@ -1,0 +1,15 @@
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+__pycache__/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Local tools & Vercel
+.vercel/
+node_modules/
+.env*

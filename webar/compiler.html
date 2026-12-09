@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nove.ar · MindAR Target Compiler (.mind)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FAF6EE'/><rect x='4' y='4' width='24' height='24' rx='4' stroke='%23C4895A' stroke-width='1.5' fill='none'/><rect x='11' y='8' width='10' height='16' rx='2' stroke='%2388293D' stroke-width='1.8' fill='none'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ivory: #FAF6EE; --card: #FFFDF9; --ink: #1E1B18; --muted: #5C544B; --accent: #88293D; --copper: #C4895A; --rule: rgba(30,27,24,0.14); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--ivory); color: var(--ink); font-family: 'Lexend', system-ui, sans-serif; padding: 36px 20px 72px; max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--copper); padding-bottom: 18px; margin-bottom: 24px; flex-wrap: wrap; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: 700; }
+    h1 em { color: var(--accent); font-style: italic; }
+    p.lead { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+    .nav-btn { border: 1px solid var(--rule); background: var(--card); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 9px 15px; border-radius: 7px; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .panel { background: var(--card); border: 1px solid rgba(196,137,90,0.45); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, .file-btn { border: 1px solid var(--rule); background: var(--ivory); color: var(--ink); font-family: 'Lexend', system-ui, sans-serif; font-size: 12.5px; font-weight: 600; padding: 10px 16px; border-radius: 7px; cursor: pointer; }
+    button.primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    input[type="file"] { display: none; }
+    .status { margin-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 16px; }
+    .thumb { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 10px; }
+    .thumb img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; margin-bottom: 8px; border: 1px solid var(--rule); }
+    .idx { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); font-weight: 700; }
+    .lbl { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 700; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>nove<em>.ar</em> · MindAR Target Compiler</h1>
+      <p class="lead">Kompilasi ke-5 desain sisi depan kartu ivory menjadi berkas pelacakan <code>webar/markers/targets.mind</code>.</p>
+    </div>
+    <a class="nav-btn" href="./index.html">Kembali ke 3D Lab</a>
+  </header>
+
+  <section class="panel">
+    <div class="actions">
+      <button id="btn-compile" class="primary" type="button">Compile 5 Kartu → targets.mind</button>
+      <label class="file-btn">Upload 5 Gambar Kustom<input id="file-input" type="file" accept="image/*" multiple /></label>
+      <button id="btn-download" type="button" disabled>Download targets.mind</button>
+    </div>
+    <div class="status" id="status">Memuat daftar 5 marker...</div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+
+  <script type="module">
+    import { CARDS } from './js/cards-config.js';
+    await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+
+    const grid = document.getElementById('grid');
+    const statusEl = document.getElementById('status');
+    const btnCompile = document.getElementById('btn-compile');
+    const btnDownload = document.getElementById('btn-download');
+    const fileInput = document.getElementById('file-input');
+
+    let buffer = null;
+    let sources = CARDS.map((c) => ({ idx: c.targetIndex, label: c.title, src: c.markerImg }));
+
+    function renderGrid(list) {
+      grid.innerHTML = '';
+      list.forEach((it, i) => {
+        const card = document.createElement('div');
+        card.className = 'thumb';
+        card.innerHTML = `<img src="${it.src}" alt="${it.label}" /><div class="idx">index: 0${i}</div><div class="lbl">${it.label}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function loadImg(src) {
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => res(im);
+        im.onerror = () => rej(new Error(`Gagal memuat ${src}`));
+        im.src = src;
+      });
+    }
+
+    function downloadMind() {
+      if (!buffer) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buffer], { type: 'application/octet-stream' }));
+      a.download = 'targets.mind';
+      a.click();
+    }
+
+    async function runCompile(list) {
+      btnCompile.disabled = true;
+      btnDownload.disabled = true;
+      statusEl.textContent = 'Memuat gambar & mengekstrak fitur MindAR...';
+      try {
+        const imgs = await Promise.all(list.map((s) => loadImg(s.src)));
+        const compiler = new window.MINDAR.IMAGE.Compiler();
+        await compiler.compileImageTargets(imgs, (p) => {
+          statusEl.textContent = `Kompilasi targets.mind: ${Math.min(100, Math.round(p))}%`;
+        });
+        buffer = await compiler.exportData();
+        statusEl.textContent = `Selesai! targets.mind (${(buffer.byteLength / 1024).toFixed(1)} KB, ${imgs.length} target).`;
+        btnDownload.disabled = false;
+        downloadMind();
+      } catch (e) {
+        statusEl.textContent = `Error: ${e.message}`;
+      } finally {
+        btnCompile.disabled = false;
+      }
+    }
+
+    btnCompile.addEventListener('click', () => runCompile(sources));
+    btnDownload.addEventListener('click', downloadMind);
+    fileInput.addEventListener('change', (e) => {
+      const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name));
+      if (!files.length) return;
+      sources = files.map((f, i) => ({ idx: i, label: f.name, src: URL.createObjectURL(f) }));
+      renderGrid(sources);
+      runCompile(sources);
+    });
+
+    renderGrid(sources);
+    statusEl.textContent = `Siap mengompilasi ${sources.length} kartu target.`;
+  </script>
+</body>
+</html>

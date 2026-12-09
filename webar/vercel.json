@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/smartphone", "destination": "/index.html" },
+    { "source": "/fullphone", "destination": "/index.html" },
+    { "source": "/01", "destination": "/index.html" },
+    { "source": "/touchscreen", "destination": "/index.html" },
+    { "source": "/amoled", "destination": "/index.html" },
+    { "source": "/02", "destination": "/index.html" },
+    { "source": "/battery", "destination": "/index.html" },
+    { "source": "/baterai", "destination": "/index.html" },
+    { "source": "/03", "destination": "/index.html" },
+    { "source": "/camera", "destination": "/index.html" },
+    { "source": "/kamera", "destination": "/index.html" },
+    { "source": "/04", "destination": "/index.html" },
+    { "source": "/wireless", "destination": "/index.html" },
+    { "source": "/wirelesscharging", "destination": "/index.html" },
+    { "source": "/qi", "destination": "/index.html" },
+    { "source": "/05", "destination": "/index.html" },
+    { "source": "/ar", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "camera=(self)" }
+      ]
+    },
+    {
+      "source": "/models/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/markers/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    }
+  ]
+}

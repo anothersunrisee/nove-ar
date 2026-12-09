@@ -1,0 +1,32 @@
+{
+  "project": "nove.ar \u2014 Hardware Smartphone 3D & WebAR",
+  "creator": "Novelia Harlinda",
+  "nim": "24050530030",
+  "models": [
+    {
+      "id": "CARD-01",
+      "file": "CARD-01_smartphone.glb",
+      "slug": "smartphone"
+    },
+    {
+      "id": "CARD-02",
+      "file": "CARD-02_touchscreen.glb",
+      "slug": "touchscreen"
+    },
+    {
+      "id": "CARD-03",
+      "file": "CARD-03_battery.glb",
+      "slug": "battery"
+    },
+    {
+      "id": "CARD-04",
+      "file": "CARD-04_camera.glb",
+      "slug": "camera"
+    },
+    {
+      "id": "CARD-05",
+      "file": "CARD-05_wireless.glb",
+      "slug": "wireless"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nove.ar · Generator QR Kartu Belakang</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FAF6EE'/><rect x='4' y='4' width='24' height='24' rx='4' stroke='%23C4895A' stroke-width='1.5' fill='none'/><rect x='11' y='8' width='10' height='16' rx='2' stroke='%2388293D' stroke-width='1.8' fill='none'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root { --ivory: #FAF6EE; --card: #FFFDF9; --ink: #1E1B18; --muted: #5C544B; --accent: #88293D; --copper: #C4895A; --rule: rgba(30,27,24,0.14); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--ivory); color: var(--ink); font-family: 'Lexend', system-ui, sans-serif; padding: 36px 20px 72px; max-width: 920px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--copper); padding-bottom: 18px; margin-bottom: 28px; flex-wrap: wrap; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: 700; }
+    h1 em { color: var(--accent); font-style: italic; }
+    p.sub { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+    .nav-btn { border: 1px solid var(--rule); background: var(--card); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 9px 15px; border-radius: 7px; }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .panel { background: var(--card); border: 1px solid rgba(196,137,90,0.45); border-radius: 12px; padding: 26px; display: grid; grid-template-columns: 224px 1fr; gap: 26px; align-items: center; }
+    @media (max-width: 680px) { .panel { grid-template-columns: 1fr; } }
+    .qr-box { background: #FFFFFF; border: 1px solid var(--rule); border-radius: 10px; padding: 14px; display: grid; place-items: center; }
+    canvas { width: 100%; max-width: 196px; height: auto; display: block; }
+    label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; background: var(--ivory); border: 1px solid var(--rule); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 10px 12px; border-radius: 7px; margin-bottom: 14px; }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill { border: 1px solid var(--rule); background: var(--ivory); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 7px 11px; border-radius: 6px; cursor: pointer; }
+    .pill.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); font-weight: 700; }
+    .btn-dl { border: 0; background: var(--accent); color: #FFFFFF; font-family: 'Lexend', system-ui, sans-serif; font-size: 13px; font-weight: 600; padding: 11px 18px; border-radius: 7px; cursor: pointer; }
+    .btn-dl:hover { opacity: 0.92; }
+    .credit { margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>nove<em>.ar</em> · Generator QR Spesimen</h1>
+      <p class="sub">Ekspor QR Code 600×600 bertinta espresso pekat dengan rute pendek tiap kartu.</p>
+    </div>
+    <a class="nav-btn" href="./index.html">Kembali ke 3D Lab</a>
+  </header>
+
+  <section class="panel">
+    <div class="qr-box"><canvas id="qr-canvas" width="600" height="600"></canvas></div>
+    <div>
+      <label for="url-input">URL TARGET KARTU</label>
+      <input id="url-input" type="url" value="https://nove-ar.vercel.app/smartphone" />
+      <div class="pills" id="preset-pills"></div>
+      <button class="btn-dl" id="btn-dl" type="button">Download QR PNG (600×600)</button>
+      <div class="credit" id="credit-line"></div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { CARDS, CREATOR } from './js/cards-config.js';
+
+    const input = document.getElementById('url-input');
+    const pillsEl = document.getElementById('preset-pills');
+    const canvas = document.getElementById('qr-canvas');
+    const ctx = canvas.getContext('2d');
+    const credit = document.getElementById('credit-line');
+
+    const base = window.location.origin.startsWith('http') && !window.location.hostname.includes('localhost')
+      ? window.location.origin
+      : CREATOR.defaultDomain;
+    credit.textContent = `${CREATOR.name} · NIM ${CREATOR.nim} · ${CREATOR.course}`;
+
+    function renderQR(url) {
+      const qr = qrcode(0, 'M');
+      qr.addData(url || base);
+      qr.make();
+      const count = qr.getModuleCount();
+      const size = 600;
+      const quiet = 4;
+      const cell = Math.floor(size / (count + quiet * 2));
+      const pad = Math.floor((size - cell * count) / 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#1E1B18';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+        }
+      }
+    }
+
+    const presets = CARDS.map((c) => ({ label: `${c.code} /${c.slug}`, url: `${base}/${c.slug}`, accent: c.accent }));
+    presets.push({ label: 'AR Scanner', url: `${base}/ar`, accent: '#88293D' });
+
+    presets.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill' + (idx === 0 ? ' active' : '');
+      btn.textContent = p.label;
+      btn.addEventListener('click', () => {
+        [...pillsEl.children].forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.documentElement.style.setProperty('--accent', p.accent);
+        input.value = p.url;
+        renderQR(p.url);
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    input.value = presets[0].url;
+    renderQR(presets[0].url);
+    input.addEventListener('input', () => renderQR(input.value));
+    document.getElementById('btn-dl').addEventListener('click', () => {
+      const slug = input.value.replace(/^https?:\/\/[^/]+\/?/, '').replace(/[^a-z0-9_-]/gi, '') || 'index';
+      const a = document.createElement('a');
+      a.download = `novear-qr-${slug}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+  </script>
+</body>
+</html>

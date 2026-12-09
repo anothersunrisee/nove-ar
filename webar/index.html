@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>nove.ar · Galeri 3D &amp; WebAR Hardware Smartphone</title>
+  <meta name="theme-color" content="#FAF6EE" />
+  <base href="/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FAF6EE'/><rect x='4' y='4' width='24' height='24' rx='4' stroke='%23C4895A' stroke-width='1.5' fill='none'/><rect x='11' y='8' width='10' height='16' rx='2' stroke='%2388293D' stroke-width='1.8' fill='none'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.149.0/examples/jsm/",
+        "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+      }
+    }
+  </script>
+</head>
+<body class="mode-preview" data-accent="#88293D">
+
+  <!-- Archival Corner-Loop Rules (continuous editorial frame matching flashcards) -->
+  <div class="archival-frame" aria-hidden="true">
+    <svg class="corner-loop tl" viewBox="0 0 28 28" fill="none"><path d="M 1 27 L 1 9 C 1 5 6 5 6 10 C 6 14 11 14 14 11 L 27 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0"/></svg>
+    <span class="archival-line top"></span>
+    <span class="archival-line bottom"></span>
+    <span class="archival-line left"></span>
+    <span class="archival-line right"></span>
+    <span class="loop-glyph tl"></span>
+    <span class="loop-glyph tr"></span>
+    <span class="loop-glyph bl"></span>
+    <span class="loop-glyph br"></span>
+  </div>
+
+  <!-- Editorial Top Header Strip -->
+  <header class="lab-topbar">
+    <div class="lab-brand-cluster">
+      <a class="lab-logo" href="./index.html" aria-label="Beranda nove.ar">
+        <span class="logo-text">nove<span class="logo-accent">.ar</span></span>
+      </a>
+      <span class="topbar-sep" aria-hidden="true"></span>
+      <div class="specimen-readout">
+        <span class="spec-code" id="hud-card-code">01</span>
+        <div class="spec-meta">
+          <h1 class="spec-title" id="hud-card-title">iPhone 18 Pro Max (Burgundy)</h1>
+          <span class="spec-sub" id="hud-card-cat">Susunan Dalam Ponsel</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-actions">
+      <div class="mode-toggle" role="tablist" aria-label="Mode Pengamatan">
+        <button class="mode-btn active" id="btn-mode-preview" type="button" role="tab" aria-selected="true">3D Lab</button>
+        <button class="mode-btn" id="btn-mode-ar" type="button" role="tab" aria-selected="false">Scan AR</button>
+      </div>
+      <nav class="tool-links" aria-label="Alat Kartu">
+        <button class="utility-btn" id="btn-open-guide" type="button" title="Panduan Penggunaan">Panduan</button>
+        <a class="utility-link" href="./qr.html">Cetak QR</a>
+        <a class="utility-link" href="./compiler.html">Target .mind</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Interactive 3D & WebAR Stage -->
+  <main class="stage-wrap">
+    <div id="preview-container" aria-label="Kanvas 3D Interaktif Hardware Smartphone"></div>
+    <div id="ar-container" aria-label="Kamera Scan WebAR"></div>
+  </main>
+
+  <!-- Loading / Tracking Status Sheet -->
+  <div class="status-pill" id="status-banner" role="status" aria-live="polite" hidden>
+    <span class="status-dot" aria-hidden="true"></span>
+    <span id="status-text">Memuat spesimen 3D...</span>
+  </div>
+
+  <!-- Selected Component Specimen Annotation (unboxed clean margin note) -->
+  <aside class="inspector-card" id="part-drawer" hidden aria-live="polite">
+    <div class="insp-head">
+      <div>
+        <h2 class="insp-title" id="part-title">Display Panel</h2>
+        <span class="insp-meta" id="insp-card-tag">01 · SMARTPHONE</span>
+      </div>
+      <button class="insp-close" id="btn-close-part" type="button" aria-label="Tutup catatan bagian">×</button>
+    </div>
+    <p class="insp-desc" id="part-desc"></p>
+  </aside>
+
+  <!-- AR Calibration Sheet -->
+  <aside class="ar-adjust-panel" id="ar-adjust-drawer" hidden aria-label="Kalibrasi Posisi AR">
+    <div class="adjust-head">
+      <span>Kalibrasi Posisi AR</span>
+      <button class="insp-close" id="btn-close-adjust" type="button" aria-label="Tutup kalibrasi AR">×</button>
+    </div>
+    <div class="adjust-grid">
+      <label><span>Skala</span><strong id="val-ar-scale">1.00×</strong><input id="range-ar-scale" type="range" min="0.45" max="2.10" step="0.05" value="1.00" /></label>
+      <label><span>Kemiringan</span><strong id="val-ar-tilt">0°</strong><input id="range-ar-tilt" type="range" min="-90" max="60" step="5" value="0" /></label>
+      <label><span>Ketinggian</span><strong id="val-ar-lift">0.00</strong><input id="range-ar-lift" type="range" min="-0.30" max="0.60" step="0.05" value="0.00" /></label>
+    </div>
+    <div class="adjust-actions">
+      <button class="mini-btn" id="btn-ar-autospin" type="button">Auto-Putar</button>
+      <button class="mini-btn" id="btn-ar-pin" type="button" disabled><span id="btn-ar-pin-label">Kunci 3D</span></button>
+      <button class="mini-btn" id="btn-ar-camera" type="button"><span id="btn-ar-camera-label">Kamera</span></button>
+      <button class="mini-btn" id="btn-ar-reset" type="button">Reset AR</button>
+    </div>
+  </aside>
+
+  <!-- Bottom Editorial Control Ledger -->
+  <section class="console-dock" aria-label="Kontrol Pembongkaran dan Daftar Kartu">
+    <!-- Part selector chips & single-line animation note -->
+    <div class="console-row">
+      <div class="anim-note" id="anim-summary-badge">
+        <span id="anim-summary-text">Animasi aktif</span>
+      </div>
+      <div class="part-strip" id="part-chips" role="list" aria-label="Bagian Komponen"></div>
+    </div>
+
+    <!-- Teardown Disassembly Scrubber & Switches -->
+    <div class="teardown-bar">
+      <div class="slider-group">
+        <div class="slider-labels">
+          <span class="scrubber-label">Bongkar Lapisan</span>
+          <strong class="scrubber-val" id="val-teardown-pct">0%</strong>
+        </div>
+        <input id="range-teardown" type="range" min="0" max="100" step="1" value="0" aria-label="Slider Pembongkaran Lapisan 0 hingga 100 persen" />
+        <div class="preset-steps" role="group" aria-label="Preset pembongkaran">
+          <button class="step-chip" data-td="0" type="button">0%</button>
+          <button class="step-chip" data-td="50" type="button">50%</button>
+          <button class="step-chip" data-td="100" type="button">100%</button>
+        </div>
+      </div>
+
+      <div class="switch-group">
+        <button class="switch-btn is-active" id="btn-anim-toggle" type="button" aria-pressed="true">Animasi: ON</button>
+        <button class="switch-btn" id="btn-xray-toggle" type="button" aria-pressed="false">X-Ray Casing</button>
+        <button class="switch-btn preview-only" id="btn-preview-spin" type="button" aria-pressed="false">Putar</button>
+        <button class="switch-btn ar-only" id="btn-ar-adjust" type="button" hidden>Atur AR</button>
+        <button class="switch-btn" id="btn-reset-view" type="button">Reset</button>
+      </div>
+    </div>
+
+    <!-- 5 Specimen Index Tabs + Creator Colophon -->
+    <div class="deck-strip">
+      <div class="card-tabs" id="card-tabs" role="tablist" aria-label="Pilih Kartu Spesimen"></div>
+      <div class="creator-stamp">Novelia Harlinda · NIM 24050530030</div>
+    </div>
+  </section>
+
+  <!-- Editorial Lab Guide Dialog -->
+  <div class="modal-backdrop" id="onboarding-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="guide-title">Panduan Pengamatan 3D &amp; WebAR</h2>
+          <span class="insp-meta">Spesimen Hardware Smartphone · nove.ar</span>
+        </div>
+        <button class="insp-close" id="btn-close-guide" type="button" aria-label="Tutup panduan">×</button>
+      </div>
+      <ul class="guide-list">
+        <li><strong>Geser Slider Bongkar Lapisan (0% s.d. 100%):</strong> Pisahkan lapisan kaca, layar, baterai, kamera penstabil, dan kumparan cas tanpa kabel satu per satu.</li>
+        <li><strong>Animasi Terintegrasi:</strong> Amati pancaran gelombang pengisian baterai tanpa kabel, gerak fokus kamera, dan aliran listrik baterai secara langsung.</li>
+        <li><strong>Mode Tembus Pandang (X-Ray):</strong> Ubah penutup luar menjadi bening untuk melihat komponen di bagian dalam.</li>
+        <li><strong>Scan AR Kamera:</strong> Buka menu <em>Scan AR</em> atau pindai QR di balik kartu cetak untuk memunculkan model 3D langsung di atas kartu fisik.</li>
+      </ul>
+      <div class="modal-footer">
+        <button class="primary-cta" id="btn-start-lab" type="button">Mulai Pengamatan</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
